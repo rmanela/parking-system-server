@@ -1,65 +1,76 @@
-# Parking Server (TypeScript)
+# EasyPark Server
 
-שרת Node.js Express פשוט לאחסון מקומות חניה והחזרת המקום הקרוב ביותר למיקום נתון. משתמש ב-Firestore דרך `firebase-admin` כאשר יש אישורים, ונופל לבסיס נתונים זיכרון זמני לפיתוח מקומי.
+Backend server for the EasyPark parking management system.
 
-## נתיבי API
+## Features
 
-### הוספת חניה
-**POST /api/parking/add**
-```json
-{
-  "name": "חניון דיזנגוף סנטר",
-  "latitude": 32.0853,
-  "longitude": 34.7818,
-  "capacity": 500
-}
-```
+- 🚗 Parking management (add, update, find)
+- 📍 Location-based parking search
+- 🗺️ Google Maps integration
+- 🔥 Firebase Firestore database
+- 🌐 RESTful API
 
-### מציאת חניות קרובות  
-**GET /api/parking/nearest**
-- פרמטרים: `lat`, `lng`, `limit` (אופציונלי), `radius` (אופציונלי במטרים)
-- דוגמה: `/api/parking/nearest?lat=32.0853&lng=34.7818&limit=3&radius=1000`
+## Installation
 
-### קבלת כל החניות
-**GET /api/parking/all**
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-## הפעלה מהירה
+3. Setup environment variables:
+   ```bash
+   cp .env.example .env
+   # Edit .env with your configuration
+   ```
 
-1. התקנת תלויות:
-```powershell
-npm install
-```
+4. Add Firebase service account key:
+   - Download `serviceAccountKey.json` from Firebase Console
+   - Place it in the project root
 
-2. הרצה במצב פיתוח (משתמש בבסיס נתונים זיכרון אם אין אישורי Firebase):
-```powershell
+## Development
+
+```bash
 npm run dev
 ```
 
-3. בניית הפרויקט והפעלה:
-```powershell
+## Production
+
+```bash
 npm run build
 npm start
 ```
 
-4. לשימוש עם Firestore אמיתי:
-   - הגדר משתנה סביבה `GOOGLE_APPLICATION_CREDENTIALS` לנתיב קובץ JSON של חשבון שירות
-   - או הנח קובץ `serviceAccountKey.json` בשורש הפרויקט
+## API Endpoints
 
-## דוגמאות שימוש
+### GET /
+Health check endpoint
 
-### הוספת חניה (PowerShell):
-```powershell
-$body = @{
-    name = "חניון אילון"
-    latitude = 32.0853
-    longitude = 34.7818
-    capacity = 200
-} | ConvertTo-Json
-
-Invoke-RestMethod -Uri "http://localhost:3000/api/parking/add" -Method Post -Body $body -ContentType "application/json"
+### POST /add-parking
+Add a new parkinxxxxxxxxx```json
+{
+  "lat": 32.0855,
+  "lng": 34.7820,
+  "כתובת": "רחוב הרצל 15, תל אביב",
+  "מחיר": 20,
+  "פנויות_עכשיו": true
+}
 ```
 
-### חיפוש חניות קרובות:
-```powershell
-Invoke-RestMethod -Uri "http://localhost:3000/api/parking/nearest?lat=32.0853&lng=34.7818&limit=3"
+### PUT /update-parking/:id
+Update existing parking spot
+
+### POST /nearest-parking
+Find nearest parkinxxxxxxxxxx``json
+{
+  "address": "תל אביב"
+}
 ```
+
+## Environment Variables
+
+See `.env.example` for required environment variables.
+
+## License
+
+MIT
