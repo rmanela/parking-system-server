@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import parkingRoutes from './parkingRoutes';
+import parkingRoutes from './parking';
 
 const router = Router();
 

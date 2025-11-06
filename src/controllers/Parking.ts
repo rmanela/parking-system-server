@@ -167,7 +167,8 @@ export class ParkingController {
                                   
                 console.log(`🚗 בודק חניה: ${parking.כתובת}, פנויה: ${isAvailable} (פנויות_עכשיו: ${parking.פנויות_עכשיו}, מקומות פנויים: ${parking["מקומות פנויים"]})`);
                 
-                if (parking.lat && parking.lng && isAvailable) {
+                // חפש את החניה הקרובה ביותר (גם פנויה וגם תפוסה!)
+                if (parking.lat && parking.lng) {
                     try {
                         const directions = await this.googleMapsService.getDirections(
                             userLocation, 
@@ -209,24 +210,34 @@ export class ParkingController {
             }
 
             if (!nearestParking) {
-                console.log('❌ לא נמצאה חניה פנויה קרובה');
+                console.log('❌ לא נמצאה חניה קרובה');
                 res.status(404).json({
                     success: false,
-                    message: 'לא נמצאה חניה פנויה קרובה'
+                    message: 'לא נמצאה חניה קרובה'
                 } as ApiResponse);
                 return;
             }
 
+            // בדוק זמינות החניה שנמצאה
+            const isNearestAvailable = nearestParking.פנויות_עכשיו || nearestParking["מקומות פנויים"];
+            
             console.log('🎯 החניה הקרובה ביותר:', {
                 כתובת: nearestParking.כתובת,
                 מרחק: nearestParking.מרחק_נסיעה_במטרים,
-                זמן: nearestParking.זמן_נסיעה_בדקות
+                זמן: nearestParking.זמן_נסיעה_בדקות,
+                זמינה: isNearestAvailable
             });
 
             res.json({
                 success: true,
-                message: 'נמצאה חניה קרובה',
-                data: { nearest: nearestParking }
+                message: isNearestAvailable ? 'נמצאה חניה קרובה ופנויה!' : 'נמצאה חניה קרובה (ייתכן שתפוסה)',
+                data: { 
+                    nearest: {
+                        ...nearestParking,
+                        זמינה: isNearestAvailable,
+                        סטטוס: isNearestAvailable ? 'פנויה' : 'ייתכן שתפוסה'
+                    }
+                }
             } as ApiResponse);
             
         } catch (error: any) {
