@@ -105,8 +105,8 @@ app.get('/api/connection-test', (req, res) => {
     });
 });
 
-// כל הנתיבים
-app.use('/', routes);
+// כל הנתיבים של ה-API
+app.use('/api', routes);
 
 // Middleware לטיפול בשגיאות - חייב להיות בסוף
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

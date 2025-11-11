@@ -1,5 +1,6 @@
 import express from 'express';
 import { UserController } from '../controllers/UserController';
+import { authenticateUser } from '../middleware/auth';
 
 const router = express.Router();
 
@@ -11,51 +12,59 @@ const getUserController = () => new UserController();
 /**
  * קבלת פרטי המשתמש המחובר
  * GET /api/users/me
+ * דורש אימות
  */
-router.get('/me', (req, res) => getUserController().getProfile(req, res));
+router.get('/me', authenticateUser, (req, res) => getUserController().getProfile(req, res));
 
 /**
  * יצירת משתמש חדש
  * POST /api/users
+ * דורש אימות
  */
-router.post('/', (req, res) => getUserController().createUser(req, res));
+router.post('/', authenticateUser, (req, res) => getUserController().createUser(req, res));
 
 /**
  * עדכון פרטי משתמש
  * PUT /api/users/me
+ * דורש אימות
  */
-router.put('/me', (req, res) => getUserController().updateProfile(req, res));
+router.put('/me', authenticateUser, (req, res) => getUserController().updateProfile(req, res));
 
 // ==================== Vehicle Routes ====================
 
 /**
  * קבלת כל הרכבים של המשתמש
  * GET /api/users/me/vehicles
+ * דורש אימות
  */
-router.get('/me/vehicles', (req, res) => getUserController().getVehicles(req, res));
+router.get('/me/vehicles', authenticateUser, (req, res) => getUserController().getVehicles(req, res));
 
 /**
  * קבלת רכב ברירת מחדל
  * GET /api/users/me/vehicles/default
+ * דורש אימות
  */
-router.get('/me/vehicles/default', (req, res) => getUserController().getDefaultVehicle(req, res));
+router.get('/me/vehicles/default', authenticateUser, (req, res) => getUserController().getDefaultVehicle(req, res));
 
 /**
  * הוספת רכב חדש
  * POST /api/users/me/vehicles
+ * דורש אימות
  */
-router.post('/me/vehicles', (req, res) => getUserController().addVehicle(req, res));
+router.post('/me/vehicles', authenticateUser, (req, res) => getUserController().addVehicle(req, res));
 
 /**
  * עדכון רכב
  * PUT /api/users/me/vehicles/:vehicleId
+ * דורש אימות
  */
-router.put('/me/vehicles/:vehicleId', (req, res) => getUserController().updateVehicle(req, res));
+router.put('/me/vehicles/:vehicleId', authenticateUser, (req, res) => getUserController().updateVehicle(req, res));
 
 /**
  * מחיקת רכב
  * DELETE /api/users/me/vehicles/:vehicleId
+ * דורש אימות
  */
-router.delete('/me/vehicles/:vehicleId', (req, res) => getUserController().deleteVehicle(req, res));
+router.delete('/me/vehicles/:vehicleId', authenticateUser, (req, res) => getUserController().deleteVehicle(req, res));
 
 export default router;

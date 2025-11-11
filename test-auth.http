@@ -1,0 +1,49 @@
+### בדיקה 1: ניסיון להוסיף רכב בלי Token (צריך להיכשל)
+POST http://localhost:3000/api/users/me/vehicles
+Content-Type: application/json
+
+{
+  "licensePlate": "7693945",
+  "model": "טויוטה",
+  "color": "לבן"
+}
+
+### תוצאה צפויה:
+### 401 Unauthorized
+### {
+###   "success": false,
+###   "message": "לא נמצא Authorization header",
+###   "error": "NO_TOKEN"
+### }
+
+###############################################
+
+### בדיקה 2: עם Token לא תקין (צריך להיכשל)
+POST http://localhost:3000/api/users/me/vehicles
+Content-Type: application/json
+Authorization: Bearer fake-token-123
+
+{
+  "licensePlate": "7693945",
+  "model": "טויוטה"
+}
+
+### תוצאה צפויה:
+### 401 Unauthorized
+### {
+###   "success": false,
+###   "message": "Token לא תקין",
+###   "error": "INVALID_TOKEN"
+### }
+
+###############################################
+
+### בדיקה 3: בדיקת health (לא דורש אימות - צריך לעבוד)
+GET http://localhost:3000/api/health
+
+### תוצאה צפויה:
+### 200 OK
+### {
+###   "status": "OK",
+###   "message": "EasyPark API is running"
+### }
