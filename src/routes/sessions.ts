@@ -4,6 +4,13 @@ import { authenticateUser } from '../middleware/auth';
 
 const router = express.Router();
 
+// מחיקת חניה
+/**
+ * DELETE /api/sessions/:sessionId
+ * מחיקת חניית משתמש
+ */
+router.delete('/:sessionId', authenticateUser, (req, res) => getSessionController().deleteSession(req, res));
+
 // יצירת instance של Controller רק כשצריך (lazy loading)
 const getSessionController = () => new ParkingSessionController();
 

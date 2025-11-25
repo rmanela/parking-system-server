@@ -3,6 +3,12 @@ import { UserController } from '../controllers/UserController';
 import { authenticateUser } from '../middleware/auth';
 
 const router = express.Router();
+// עדכון פרטי אשראי
+/**
+ * PUT /api/users/me/credit-card
+ * עדכון פרטי כרטיס אשראי של המשתמש
+ */
+router.put('/me/credit-card', authenticateUser, (req, res) => getUserController().updateCreditCard(req, res));
 
 // יצירת instance של Controller רק כשצריך (lazy loading)
 const getUserController = () => new UserController();

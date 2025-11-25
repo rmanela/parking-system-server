@@ -105,6 +105,15 @@ app.get('/api/connection-test', (req, res) => {
     });
 });
 
+// Health check endpoint
+app.get('/health', (req, res) => {
+    res.json({
+        success: true,
+        message: 'Server is running',
+        timestamp: new Date().toISOString()
+    });
+});
+
 // כל הנתיבים של ה-API
 app.use('/api', routes);
 

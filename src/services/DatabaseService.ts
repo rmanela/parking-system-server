@@ -16,6 +16,23 @@ export class DatabaseService {
         this.db = admin.firestore();
     }
 
+    // עדכון פרטי אשראי למשתמש (רק נתונים לא רגישים)
+    async updateUserCreditCard(userId: string, card: any) {
+        const userRef = this.db.collection('users').doc(userId);
+        // card: { last4, expMonth, expYear, holderName }
+        await userRef.set({ creditCard: card }, { merge: true });
+    }
+
+    // מחיקת חניית משתמש
+    async deleteParkingSession(userId: string, sessionId: string) {
+        const sessionRef = this.db.collection('parkingSessions').doc(sessionId);
+        const sessionDoc = await sessionRef.get();
+        if (!sessionDoc.exists) throw new Error('Session not found');
+        const session = sessionDoc.data();
+        if (session && session.userId !== userId) throw new Error('Unauthorized');
+        await sessionRef.delete();
+    }
+
     async addParking(parkingData: Parking): Promise<string> {
         const docRef = await this.db.collection('חניות').add({
             ...parkingData,
@@ -297,6 +314,7 @@ export class DatabaseService {
             .doc(sessionId)
             .update({
                 ...endData,
+                duration: endData.actualDuration ?? null,
                 status: 'completed',
                 updatedAt: new Date()
             });
@@ -307,19 +325,18 @@ export class DatabaseService {
             .collection('users')
             .doc(userId)
             .collection('parkingSessions')
-            .where('status', 'in', ['completed', 'cancelled'])
             .orderBy('createdAt', 'desc');
-        
+
         if (limit) {
             query = query.limit(limit);
         }
-        
+
         const snapshot = await query.get();
-        
+
         return snapshot.docs.map(doc => ({
             id: doc.id,
             ...doc.data()
-        } as ParkingSession));
+        }) as ParkingSession);
     }
 
     async updateParkingSession(userId: string, sessionId: string, updateData: Partial<ParkingSession>): Promise<void> {

@@ -4,6 +4,46 @@ import { CreateUserRequest, UpdateUserRequest } from '../models/User';
 import { CreateVehicleRequest, UpdateVehicleRequest } from '../models/Vehicle';
 
 export class UserController {
+        // עדכון פרטי אשראי
+        async updateCreditCard(req: any, res: any) {
+            try {
+                const userId = req.user.uid;
+                const { cardNumber, expMonth, expYear, holderName, zeout, phone, mail } = req.body;
+                if (!cardNumber || !expMonth || !expYear || !holderName) {
+                    return res.status(400).json({ error: 'Missing credit card details' });
+                }
+                // יצירת טוקן דרך נדרים פלוס
+                const { NedarimPlusService } = await import('../services/NedarimPlusService');
+                // יש להכניס כאן את מזהה המוסד וה-ApiValid שלך
+                const mosad = process.env.NEDARIM_MOSAD || 'YOUR_MOSAD_ID';
+                const apiValid = process.env.NEDARIM_API_VALID || 'YOUR_API_VALID';
+                let token = null;
+                try {
+                    const tokenResponse = await NedarimPlusService.createToken({
+                        mosad,
+                        apiValid,
+                        cardNumber,
+                        expMonth,
+                        expYear,
+                        holderName,
+                        zeout,
+                        phone,
+                        mail
+                    });
+                    console.log('NedarimPlus token response:', tokenResponse);
+                    // בדוק כאן את שם השדה האמיתי של הטוקן בתגובה
+                    token = tokenResponse?.Token || tokenResponse?.token || null;
+                } catch (err) {
+                    console.error('NedarimPlus tokenization error:', err);
+                }
+                // שמירה בטוחה: רק 4 ספרות אחרונות, תוקף, שם בעל הכרטיס, וטוקן
+                const last4 = cardNumber.slice(-4);
+                await this.dbService.updateUserCreditCard(userId, { last4, expMonth, expYear, holderName, token });
+                res.json({ success: true, token });
+            } catch (error: any) {
+                res.status(500).json({ error: error.message });
+            }
+        }
     private dbService: DatabaseService;
 
     constructor() {
